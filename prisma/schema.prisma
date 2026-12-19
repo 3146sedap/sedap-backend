@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id          Int              @id @default(autoincrement())
+  key         String           @unique
+  name        String
+  isSystem    Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  permissions RolePermission[]
+  users       User[]
+}
+
+model RolePermission {
+  roleId     Int
+  permission String
+  role       Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permission])
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  avatarUrl    String?
+  isActive     Boolean  @default(true)
+  roleId       Int
+  role         Role     @relation(fields: [roleId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  orders         Order[]        @relation("CustomerOrders")
+  deliveries     Order[]        @relation("CourierOrders")
+  orderHistories OrderHistory[]
+  reviews        Review[]
+  favorites      Favorite[]
+  conversation   Conversation?
+  messages       Message[]
+  events         Event[]
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  group     String   @default("food") // "food" or "drink"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  foods     Food[]
+}
+
+model Food {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  ingredients String?
+  nutrition   String?
+  price       Int      // stored in whole so'm
+  imageUrl    String?
+  servings    Int?
+  cookMinutes Int?
+  isAvailable Boolean  @default(true)
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orderItems OrderItem[]
+  reviews    Review[]
+  favorites  Favorite[]
+}
+
+model Order {
+  id            Int      @id @default(autoincrement())
+  customerId    Int
+  customer      User     @relation("CustomerOrders", fields: [customerId], references: [id])
+  courierId     Int?
+  courier       User?    @relation("CourierOrders", fields: [courierId], references: [id])
+  status        String   @default("NEW") // NEW, ACCEPTED, COOKING, ON_DELIVERY, DELIVERED, CANCELED
+  address       String
+  phone         String
+  note          String?
+  itemsTotal    Int      // whole so'm
+  deliveryFee   Int      // whole so'm
+  total         Int      // whole so'm
+  paymentMethod String   @default("CASH")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  items        OrderItem[]
+  history      OrderHistory[]
+  transactions Transaction[]
+  reviews      Review[]
+}
+
+model OrderItem {
+  id       Int    @id @default(autoincrement())
+  orderId  Int
+  order    Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  foodId   Int?
+  food     Food?  @relation(fields: [foodId], references: [id], onDelete: SetNull)
+  name     String // snapshot at order time
+  price    Int    // snapshot in whole so'm
+  quantity Int
+}
+
+model OrderHistory {
+  id          Int      @id @default(autoincrement())
+  orderId     Int
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status      String
+  changedById Int?
+  changedBy   User?    @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  foodId    Int
+  food      Food     @relation(fields: [foodId], references: [id], onDelete: Cascade)
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  rating    Int      // 1-5
+  text      String
+  reply     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([orderId, foodId])
+  @@index([foodId])
+  @@index([userId])
+}
+
+model Favorite {
+  userId    Int
+  foodId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  food      Food     @relation(fields: [foodId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, foodId])
+}
+
+model Transaction {
+  id        Int      @id @default(autoincrement())
+  type      String   // INCOME, EXPENSE, TOPUP, WITHDRAW
+  status    String   @default("COMPLETED")
+  amount    Int      // whole so'm
+  title     String
+  method    String?
+  orderId   Int?
+  order     Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+}
+
+model Event {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  color       String?
+  startAt     DateTime
+  endAt       DateTime?
+  createdById Int
+  createdBy   User      @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Conversation {
+  id         Int       @id @default(autoincrement())
+  customerId Int       @unique
+  customer   User      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  messages   Message[]
+}
+
+model Message {
+  id             Int          @id @default(autoincrement())
+  conversationId Int
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       Int
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  text           String
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+}
