@@ -1,7 +1,9 @@
-node_modules
-dist
+node_modules/
 .env
 .env.local
-*.db
-*.db-journal
-.DS_Store
+.env.*.local
+dist/
+coverage/
+*.log
+prisma/*.db
+prisma/*.db-journal
