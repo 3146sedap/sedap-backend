@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { env } from "./config/env.js";
 import reviewsRouter from "./modules/reviews/reviews.routes.js";
+import ordersRouter from "./modules/orders/orders.routes.js";
 import {
   errorHandler,
   notFoundHandler,
@@ -33,6 +34,7 @@ app.get("/api/config", (_req, res) => {
 
 // Active module routes
 app.use("/api/reviews", reviewsRouter);
+app.use("/api/orders", ordersRouter);
 
 // Teammate module slots (uncomment as each PR is merged):
 // app.use("/api/auth", authRouter);
@@ -40,7 +42,6 @@ app.use("/api/reviews", reviewsRouter);
 // app.use("/api/staff", staffRouter);
 // app.use("/api/categories", categoriesRouter);
 // app.use("/api/foods", foodsRouter);
-// app.use("/api/orders", ordersRouter);
 // app.use("/api/customers", customersRouter);
 // app.use("/api/favorites", favoritesRouter);
 // app.use("/api/analytics", analyticsRouter);
