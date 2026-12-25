@@ -57,12 +57,19 @@ function createDateRangeSchema(extraFields = {}) {
     });
 }
 
+function emptyToUndefined(value) {
+  return typeof value === "string" && value.trim() === "" ? undefined : value;
+}
+
 export const analyticsRangeQuerySchema = createDateRangeSchema();
 
 export const analyticsRevenueQuerySchema = createDateRangeSchema({
-  groupBy: z.enum(["day", "month"]).default("day"),
+  groupBy: z.preprocess(emptyToUndefined, z.enum(["day", "month"]).default("day")),
 });
 
 export const analyticsTopFoodsQuerySchema = createDateRangeSchema({
-  limit: z.coerce.number().int().min(1).max(50).default(5),
+  limit: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(1).max(50).default(5)
+  ),
 });

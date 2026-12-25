@@ -115,6 +115,14 @@ test("analytics query schemas parse valid parameters and reject invalid inputs",
   const revDefault = analyticsRevenueQuerySchema.safeParse({});
   assert.equal(revDefault.success, true);
   assert.equal(revDefault.data.groupBy, "day");
+  const revEmptyStrings = analyticsRevenueQuerySchema.safeParse({
+    from: "",
+    to: "",
+    groupBy: "",
+  });
+  assert.equal(revEmptyStrings.success, true);
+  assert.equal(revEmptyStrings.data.groupBy, "day");
+  assert.equal(revEmptyStrings.data.from, undefined);
   assert.equal(
     analyticsRevenueQuerySchema.safeParse({ groupBy: "month" }).success,
     true
@@ -127,12 +135,23 @@ test("analytics query schemas parse valid parameters and reject invalid inputs",
   const topDefault = analyticsTopFoodsQuerySchema.safeParse({});
   assert.equal(topDefault.success, true);
   assert.equal(topDefault.data.limit, 5);
+  const topEmptyStrings = analyticsTopFoodsQuerySchema.safeParse({
+    from: "",
+    to: "",
+    limit: "",
+  });
+  assert.equal(topEmptyStrings.success, true);
+  assert.equal(topEmptyStrings.data.limit, 5);
   assert.equal(
     analyticsTopFoodsQuerySchema.safeParse({ limit: "10" }).data.limit,
     10
   );
   assert.equal(
     analyticsTopFoodsQuerySchema.safeParse({ limit: "0" }).success,
+    false
+  );
+  assert.equal(
+    analyticsTopFoodsQuerySchema.safeParse({ limit: "1.5" }).success,
     false
   );
   assert.equal(
