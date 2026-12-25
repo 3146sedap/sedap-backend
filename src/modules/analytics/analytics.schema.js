@@ -44,12 +44,25 @@ function dateBoundarySchema(endOfDay = false) {
     });
 }
 
-export const analyticsRangeQuerySchema = z
-  .object({
-    from: dateBoundarySchema(false),
-    to: dateBoundarySchema(true),
-  })
-  .refine((data) => !data.from || !data.to || data.from <= data.to, {
-    message: "`from` date must be before or equal to `to` date",
-    path: ["from"],
-  });
+function createDateRangeSchema(extraFields = {}) {
+  return z
+    .object({
+      from: dateBoundarySchema(false),
+      to: dateBoundarySchema(true),
+      ...extraFields,
+    })
+    .refine((data) => !data.from || !data.to || data.from <= data.to, {
+      message: "`from` date must be before or equal to `to` date",
+      path: ["from"],
+    });
+}
+
+export const analyticsRangeQuerySchema = createDateRangeSchema();
+
+export const analyticsRevenueQuerySchema = createDateRangeSchema({
+  groupBy: z.enum(["day", "month"]).default("day"),
+});
+
+export const analyticsTopFoodsQuerySchema = createDateRangeSchema({
+  limit: z.coerce.number().int().min(1).max(50).default(5),
+});
