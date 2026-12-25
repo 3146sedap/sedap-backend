@@ -89,9 +89,10 @@ test("getCustomerQuerySchema validates ordersLimit bounds", () => {
   assert.equal(getCustomerQuerySchema.safeParse({ ordersLimit: "100" }).success, false);
 });
 
-test("updateCustomerSchema accepts valid updates and strips forbidden fields", () => {
+test("updateCustomerSchema accepts valid updates, lowercases email, and strips forbidden fields", () => {
   const valid = updateCustomerSchema.safeParse({
     name: "  Jons Updated  ",
+    email: "  Ali@Mail.UZ  ",
     phone: "+998901234567",
     isActive: false,
     roleId: 1,
@@ -100,6 +101,7 @@ test("updateCustomerSchema accepts valid updates and strips forbidden fields", (
 
   assert.equal(valid.success, true);
   assert.equal(valid.data.name, "Jons Updated");
+  assert.equal(valid.data.email, "ali@mail.uz");
   assert.equal(valid.data.isActive, false);
   assert.equal(valid.data.roleId, undefined);
   assert.equal(valid.data.passwordHash, undefined);

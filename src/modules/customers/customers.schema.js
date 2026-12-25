@@ -26,6 +26,7 @@ export const updateCustomerSchema = z
     email: z
       .string()
       .trim()
+      .toLowerCase()
       .email("Invalid email address")
       .max(200, "Email must be at most 200 characters")
       .optional(),
