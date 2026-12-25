@@ -3,6 +3,7 @@ import cors from "cors";
 import { env } from "./config/env.js";
 import reviewsRouter from "./modules/reviews/reviews.routes.js";
 import customersRouter from "./modules/customers/customers.routes.js";
+import eventsRouter from "./modules/events/events.routes.js";
 import chatRouter from "./modules/chat/chat.routes.js";
 import {
   errorHandler,
@@ -36,6 +37,7 @@ app.get("/api/config", (_req, res) => {
 // Active module routes
 app.use("/api/reviews", reviewsRouter);
 app.use("/api/customers", customersRouter);
+app.use("/api/events", eventsRouter);
 app.use("/api/chat", chatRouter);
 
 // Teammate module slots (uncomment as each PR is merged):
@@ -47,7 +49,6 @@ app.use("/api/chat", chatRouter);
 // app.use("/api/orders", ordersRouter);
 // app.use("/api/favorites", favoritesRouter);
 // app.use("/api/analytics", analyticsRouter);
-// app.use("/api/events", eventsRouter);
 // app.use("/api/wallet", walletRouter);
 
 app.use(notFoundHandler);
