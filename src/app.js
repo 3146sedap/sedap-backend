@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { env } from "./config/env.js";
+import authRouter from "./modules/auth/auth.routes.js";
 import reviewsRouter from "./modules/reviews/reviews.routes.js";
 import eventsRouter from "./modules/events/events.routes.js";
 import chatRouter from "./modules/chat/chat.routes.js";
@@ -34,12 +35,12 @@ app.get("/api/config", (_req, res) => {
 });
 
 // Active module routes
+app.use("/api/auth", authRouter);
 app.use("/api/reviews", reviewsRouter);
 app.use("/api/events", eventsRouter);
 app.use("/api/chat", chatRouter);
 
 // Teammate module slots (uncomment as each PR is merged):
-// app.use("/api/auth", authRouter);
 // app.use("/api/roles", rolesRouter);
 // app.use("/api/staff", staffRouter);
 // app.use("/api/categories", categoriesRouter);
